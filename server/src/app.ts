@@ -19,6 +19,7 @@ import talentRoutes from './modules/talent/talent.routes.js';
 import cronRoutes from './modules/cron/cron.routes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(
   cors({

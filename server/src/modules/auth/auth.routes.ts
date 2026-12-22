@@ -103,7 +103,7 @@ router.post('/login', async (req: Request, res: Response) => {
       res.cookie('authToken', token, {
         httpOnly: true,
         secure: env.nodeEnv === 'production',
-        sameSite: 'lax',
+        sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
         path: '/',
         maxAge: TOKEN_MAX_AGE_SECONDS * 1000,
       });
@@ -174,7 +174,7 @@ router.post('/login', async (req: Request, res: Response) => {
       res.cookie('authToken', token, {
         httpOnly: true,
         secure: env.nodeEnv === 'production',
-        sameSite: 'lax',
+        sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
         path: '/',
         maxAge: TOKEN_MAX_AGE_SECONDS * 1000,
       });

@@ -323,7 +323,21 @@ router.post('/leave-applications', async (req: AuthenticatedRequest, res: Respon
   }
 });
 
-// Delegate all shared payroll endpoints
+const ADMIN_ONLY_PREFIXES = ['/run', '/payout', '/fnf', '/settings', '/components', '/fix-attendance', '/test-sync'];
+
+router.use((req: AuthenticatedRequest, res: Response, next) => {
+  const role = req.user?.role;
+  if (role === 'admin' || role === 'super_admin' || role === 'hr' || role === 'company_admin') {
+    return next();
+  }
+  if (ADMIN_ONLY_PREFIXES.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`))) {
+    res.status(403).json({ success: false, message: 'Forbidden: Admin access required' });
+    return;
+  }
+  next();
+});
+
+// Delegate allowed shared payroll endpoints
 router.use('/', payrollRunRoutes);
 router.use('/', payrollOpsRoutes);
 router.use('/', payrollConfigRoutes);

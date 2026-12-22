@@ -296,7 +296,7 @@ export default function App() {
 
               <Route
                 element={
-                  <ProtectedRoute allowedRoles={['employee', 'attendance_only']}>
+                  <ProtectedRoute allowedRoles={['employee', 'attendance_only', 'admin', 'company_admin', 'hr', 'super_admin']}>
                     <EmployeeLayout />
                   </ProtectedRoute>
                 }

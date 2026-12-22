@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSession } from '@/app/SessionContext';
 
 export default function LoginPage() {
-  const { login } = useSession();
+  const { user, loading: sessionLoading, login } = useSession();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!sessionLoading && user) {
+      if (user.role === 'super_admin') navigate('/super-admin/dashboard', { replace: true });
+      else if (user.role === 'admin' || user.role === 'company_admin' || user.role === 'hr') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/employee/dashboard', { replace: true });
+      }
+    }
+  }, [user, sessionLoading, navigate]);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
