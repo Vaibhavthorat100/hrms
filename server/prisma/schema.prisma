@@ -1,0 +1,1473 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// Core Auth & Organization (Multi-Tenant)
+// ==========================================
+
+model User {
+  id                    String    @id @default(cuid())
+  name                  String
+  email                 String    @unique
+  password              String
+  role                  String    @default("admin")
+  status                String    @default("active")
+  organizationId        String?
+  companyName           String    @default("")
+  phone                 String    @default("")
+  industry              String    @default("")
+  companySize           String    @default("")
+  plan                  String    @default("trial")
+  planExpiresAt         DateTime?
+  isEmailVerified       Boolean   @default(false)
+  department            String?
+  position              String?
+  employeeId            String?   @unique
+  isActive              Boolean   @default(true)
+  sessionToken          String?
+  forgotPasswordToken   String?
+  forgotPasswordExpires DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Organization {
+  id                String    @id @default(cuid())
+  orgId             String    @unique
+  name              String
+  description       String?
+  email             String
+  phone             String?
+  address           Json?
+  status            String    @default("Active")
+  website           String?
+  memberCount       Int       @default(0)
+  established       DateTime?
+  logo              String?
+  linkedinCompanyId String?
+  createdBy         String    @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy         String?   @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status])
+  @@index([name, email])
+}
+
+model BusinessUnit {
+  id             String   @id @default(cuid())
+  name           String
+  organizationId String
+  headOfUnit     String?
+  description    String?
+  status         String   @default("Active")
+  createdBy      String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy      String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+}
+
+model Department {
+  id             String   @id @default(cuid())
+  organizationId String
+  businessUnitId String?
+  departmentName String
+  status         String   @default("Active")
+  permissions    String[] @default([])
+  createdBy      String
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, departmentName])
+  @@index([departmentName])
+}
+
+model Team {
+  id           String   @id @default(cuid())
+  name         String
+  departmentId String
+  teamLead     String?
+  description  String?
+  status       String   @default("Active")
+  createdBy    String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy    String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([departmentId, name])
+}
+
+model Designation {
+  id             String   @id @default(cuid())
+  name           String
+  organizationId String
+  description    String?
+  status         String   @default("Active")
+  createdBy      String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy      String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+}
+
+model Bank {
+  id             String   @id @default(cuid())
+  name           String
+  organizationId String
+  description    String?
+  status         String   @default("Active")
+  createdBy      String
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+}
+
+model OfficeLocation {
+  id             String   @id @default(cuid())
+  name           String
+  organizationId String
+  address        Json?
+  coordinates    Json
+  radius         Float    @default(100)
+  ipWhiteList    String[] @default([])
+  isActive       Boolean  @default(true)
+  createdBy      String
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  module      String
+  description String?
+  createdBy   String?
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([module])
+  @@index([name, slug, description])
+}
+
+model DemoRequest {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String
+  companyName   String
+  companySize   String
+  status        String   @default("pending")
+  loginEmail    String?
+  loginPassword String?
+  error         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  action      String
+  entity      String
+  entityId    String?
+  description String
+  performedBy Json?
+  details     Json?
+  status      String   @default("success")
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([action])
+  @@index([entity])
+  @@index([createdAt(sort: Desc)])
+}
+
+// ==========================================
+// Employee & CRM Configuration
+// ==========================================
+
+model Employee {
+  id                    String    @id @default(cuid())
+  employeeId            String    @unique
+  password              String?
+  role                  String    @default("employee")
+  isCompliant           Boolean   @default(false)
+  isTDSApplicable       Boolean   @default(false)
+  taxRegime             String    @default("new")
+  personalDetails       Json
+  jobDetails            Json
+  salaryDetails         Json?
+  payslipStructure      Json
+  variablePayStructure  Json      @default("[]")
+  workingHr             Float?
+  otApplicable          String    @default("no")
+  esicApplicable        String    @default("no")
+  pfApplicable          String    @default("no")
+  pfType                String    @default("restricted")
+  probation             String    @default("no")
+  probationDuration     Float     @default(0)
+  isAttending           String    @default("no")
+  gratuityApplicable    String    @default("no")
+  attendanceApproval    Json      @default("{}")
+  documents             Json      @default("[]")
+  compOffBalance        Float     @default(0)
+  status                String    @default("Active")
+  createdBy             String?
+  updatedBy             String?
+  sessionToken          String?
+  forgotPasswordToken   String?
+  forgotPasswordExpires DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model EmployeeType {
+  id             String   @id @default(cuid())
+  organizationId String
+  departmentId   String
+  employeeType   String
+  createdBy      String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy      String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, departmentId, employeeType])
+  @@index([organizationId, departmentId])
+}
+
+model EmployeeCategory {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  departmentId       String
+  employeeTypeId     String
+  employeeCategory   String
+  supportedDocuments String[] @default([])
+  createdBy          String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy          String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([organizationId, departmentId, employeeTypeId, employeeCategory])
+  @@index([organizationId, departmentId, employeeTypeId])
+}
+
+model EmployeeSubCategory {
+  id                  String   @id @default(cuid())
+  organizationId      String
+  departmentId        String
+  employeeTypeId      String
+  employeeCategoryId  String
+  employeeSubCategory String
+  createdBy           String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  updatedBy           String?  @default("66e2f79f3b8d2e1f1a9d9c33")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([organizationId, departmentId, employeeTypeId, employeeCategoryId, employeeSubCategory])
+  @@index([organizationId, departmentId, employeeTypeId, employeeCategoryId])
+}
+
+model EmployeeConfig {
+  id                    String   @id @default(cuid())
+  organizationId        String
+  employeeTypeId        String
+  departmentId          String
+  employeeCategoryId    String
+  employeeSubCategoryId String
+  createdBy             String
+  updatedBy             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model EmploymentHistory {
+  id              String   @id @default(cuid())
+  employeeId      String
+  action          String
+  effectiveDate   DateTime
+  previousDetails Json?
+  newDetails      Json?
+  reason          String?
+  comments        String?
+  updatedBy       String?  @default("674e92d8ce08af0109923297")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([employeeId, effectiveDate(sort: Desc)])
+}
+
+model Document {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  description      String   @default("")
+  documentCategory String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model DocumentRequirement {
+  id           String   @id @default(cuid())
+  documentType String
+  isRequired   Boolean  @default(true)
+  reminderDays Int      @default(7)
+  isActive     Boolean  @default(true)
+  createdBy    String
+  updatedBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([documentType])
+  @@index([isActive])
+}
+
+model DocumentReminder {
+  id               String   @id @default(cuid())
+  employeeId       String
+  missingDocuments Json     @default("[]")
+  status           String   @default("pending")
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model Template {
+  id               String   @id @default(cuid())
+  name             String
+  organizationName String
+  organizationLogo String   @default("")
+  address          String
+  contact          String
+  isDefault        Boolean  @default(false)
+  salaryType       String   @default("monthly")
+  earnings         Json     @default("[]")
+  deductions       Json     @default("[]")
+  additionalFields Json     @default("[]")
+  styling          Json     @default("{}")
+  isActive         Boolean  @default(true)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([createdBy, isDefault])
+  @@index([createdBy, isActive])
+}
+
+// ==========================================
+// Attendance, Shifts, Holidays & Leaves
+// ==========================================
+
+model Attendance {
+  id                        String    @id @default(cuid())
+  employee                  String
+  date                      DateTime
+  checkIn                   DateTime?
+  checkOut                  DateTime?
+  totalHours                Float     @default(0)
+  status                    String    @default("Present")
+  isProxy                   Boolean   @default(false)
+  proxyDetails              Json?
+  overtimeHours             Float     @default(0)
+  dayType                   String    @default("Full")
+  workedHours               Float     @default(0)
+  notes                     String?
+  location                  Json?
+  attendanceMethod          String    @default("Web")
+  distanceFromOffice        Float?
+  isGeofenceVerified        Boolean   @default(false)
+  verificationFailureReason String?
+  ipAddress                 String?
+  deviceId                  String?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@unique([employee, date])
+  @@index([date])
+  @@index([status])
+}
+
+model AttendanceRegularization {
+  id             String    @id @default(cuid())
+  employee       String
+  date           DateTime
+  type           String
+  reason         String
+  approver       String
+  status         String    @default("Pending")
+  halfDaySlot    String    @default("None")
+  requestedTime  String?
+  remarks        String?
+  approvedBy     String?
+  approvedAt     DateTime?
+  organizationId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([employee, date])
+  @@index([approver, status])
+}
+
+model AttendanceThreshold {
+  id        String   @id @default(cuid())
+  criteria  Json     @default("[]")
+  threshold Float
+  isActive  Boolean  @default(true)
+  createdBy String?
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkingShift {
+  id                String   @id @default(cuid())
+  name              String
+  organizationId    String
+  startTime         String
+  endTime           String
+  lateCutoffTime    String   @default("09:15")
+  absentCutoffTime  String   @default("11:00")
+  halfDayCutoffTime String   @default("12:30")
+  halfDayMinHours   Float    @default(4)
+  breakDuration     Int      @default(60)
+  workingDays       String[] @default(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
+  color             String   @default("#4f46e5")
+  description       String?
+  status            String   @default("Active")
+  isDefault         Boolean  @default(false)
+  createdBy         String?
+  updatedBy         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([organizationId, isDefault])
+}
+
+model ShiftRoster {
+  id             String   @id @default(cuid())
+  employeeId     String
+  date           DateTime
+  shiftId        String
+  organizationId String
+  status         String   @default("Published")
+  assignedBy     String?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([organizationId, date])
+}
+
+model HolidayList {
+  id                     String   @id @default(cuid())
+  name                   String
+  year                   Int
+  organizationId         String
+  applicableLocations    String[] @default([])
+  restrictedHolidayCount Int      @default(2)
+  isDefault              Boolean  @default(false)
+  status                 String   @default("Active")
+  createdBy              String?
+  updatedBy              String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([organizationId, year, isDefault])
+}
+
+model Holiday {
+  id             String    @id @default(cuid())
+  name           String
+  date           DateTime
+  endDate        DateTime?
+  numberOfDays   Int       @default(1)
+  type           String    @default("Public")
+  isRestricted   Boolean   @default(false)
+  holidayListId  String?
+  description    String?
+  organizationId String
+  status         String    @default("Active")
+  createdBy      String?
+  updatedBy      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId, date])
+  @@index([date])
+}
+
+model RestrictedHolidayClaim {
+  id             String   @id @default(cuid())
+  employeeId     String
+  organizationId String
+  holidayId      String
+  holidayListId  String
+  date           DateTime
+  year           Int
+  status         String   @default("Approved")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([employeeId, holidayId])
+}
+
+model Leave {
+  id                 String   @id @default(cuid())
+  employeeId         String
+  employeeCode       String
+  employeeName       String
+  organizationId     String?
+  organizationType   String
+  department         String
+  month              Int
+  year               Int
+  leaves             Json     @default("[]")
+  summary            Json     @default("{}")
+  annualLeaveBalance Json     @default("{}")
+  status             String   @default("Draft")
+  notes              String   @default("")
+  createdBy          String?
+  updatedBy          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([employeeId, month, year])
+  @@index([organizationId])
+  @@index([organizationType])
+  @@index([month, year])
+  @@index([employeeCode])
+  @@index([status])
+}
+
+model LeaveApplication {
+  id                        String    @id @default(cuid())
+  employee                  String
+  leaveType                 String
+  startDate                 DateTime
+  endDate                   DateTime
+  totalDays                 Float
+  reason                    String
+  status                    String    @default("Pending")
+  approvedBy                String?
+  approvedAt                DateTime?
+  approvalChain             Json      @default("[]")
+  finalApproverId           String?
+  rejectionReason           String?
+  contactNumber             String?
+  addressDuringLeave        String?
+  attachments               Json      @default("[]")
+  isAdvanceLeave            Boolean   @default(false)
+  advanceLeaveDeductionPlan Json?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([employee, startDate])
+  @@index([status])
+}
+
+model CompOffRequest {
+  id         String    @id @default(cuid())
+  employee   String
+  type       String
+  date       DateTime
+  days       Float     @default(1)
+  reason     String
+  status     String    @default("Pending")
+  approvedBy String?
+  approvedAt DateTime?
+  adminNotes String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([employee, status])
+}
+
+model OvertimeRequest {
+  id         String    @id @default(cuid())
+  employee   String
+  date       DateTime
+  hours      Float
+  reason     String
+  status     String    @default("Pending")
+  approvedBy String?
+  approvedAt DateTime?
+  adminNotes String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([employee, date])
+  @@index([status])
+}
+
+// ==========================================
+// Payroll, Compensation, Tax & Compliance
+// ==========================================
+
+model PayrollConfig {
+  id                      String   @id @default(cuid())
+  company                 String
+  paymentFrequency        String   @default("Monthly")
+  paymentDay              Int      @default(1)
+  pfEnabled               Boolean  @default(true)
+  pfWageLimit             Float    @default(15000)
+  esicEnabled             Boolean  @default(true)
+  esicWageLimit           Float    @default(21000)
+  professionalTaxState    String   @default("Maharashtra")
+  workingDaysPerMonth     Int      @default(26)
+  overtimeRate            Float    @default(1.5)
+  overtimeCalculationType String   @default("Multiplier")
+  leaveEncashmentPolicy   String   @default("Allowed")
+  advanceLeaveAllowed     Boolean  @default(false)
+  advanceLeaveMaxDays     Int      @default(5)
+  annualPaidLeaveQuota    Int      @default(20)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model StatutoryConfig {
+  id            String   @id @default(cuid())
+  state         String   @unique
+  isEnabled     Boolean  @default(true)
+  ptApplicable  Boolean  @default(true)
+  ptSlabs       Json     @default("[]")
+  lwfApplicable Boolean  @default(false)
+  lwfRules      Json?
+  lastUpdatedBy String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SalaryComponent {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  type            String
+  calculationType String
+  percentageOf    String   @default("Basic")
+  defaultValue    Float    @default(0)
+  category        String   @default("Standard")
+  isTaxable       Boolean  @default(true)
+  isStatutory     Boolean  @default(false)
+  enabled         Boolean  @default(true)
+  description     String?
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model VariablePayConfig {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  frequency   String   @default("Monthly")
+  description String?
+  isActive    Boolean  @default(true)
+  taxability  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PayrollVariableInput {
+  id                    String   @id @default(cuid())
+  employeeId            String
+  componentId           String
+  month                 Int
+  year                  Int
+  targetAmount          Float
+  achievementPercentage Float
+  payoutAmount          Float
+  approvedBy            String?
+  status                String   @default("Draft")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([employeeId, componentId, month, year])
+}
+
+model PayrollRun {
+  id                    String    @id @default(cuid())
+  runId                 String    @unique
+  month                 Int
+  year                  Int
+  status                String    @default("Draft")
+  organizationId        String
+  needsRecalculation    Boolean   @default(false)
+  recalculationReason   String?
+  businessUnitId        String?
+  totalEmployees        Int       @default(0)
+  processedEmployees    Int       @default(0)
+  failedEmployeesCount  Int       @default(0)
+  totalGrossSalary      Float     @default(0)
+  totalDeductions       Float     @default(0)
+  totalNetSalary        Float     @default(0)
+  generatedBy           String
+  approvedBy            String?
+  approvedAt            DateTime?
+  lockedBy              String?
+  lockedAt              DateTime?
+  logs                  Json      @default("[]")
+  periodStart           DateTime?
+  periodEnd             DateTime?
+  payoutStatus          String    @default("Pending")
+  payoutDate            DateTime?
+  bankAdviceFile        Json?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([month, year, organizationId, businessUnitId])
+}
+
+model Payslip {
+  id               String    @id @default(cuid())
+  employee         String
+  organizationId   String
+  payrollRunId     String?
+  payslipId        String    @unique
+  month            Int
+  year             Int
+  basicSalary      Float
+  earnings         Json      @default("[]")
+  deductions       Json      @default("[]")
+  grossSalary      Float
+  totalDeductions  Float
+  netSalary        Float
+  workingDays      Float
+  presentDays      Float
+  leaveDays        Float     @default(0)
+  paidLeaveDays    Float     @default(0)
+  unpaidLeaveDays  Float     @default(0)
+  overtimeHours    Float     @default(0)
+  overtimeAmount   Float     @default(0)
+  totalDays        Float     @default(0)
+  weeklyOffs       Float     @default(0)
+  halfDays         Float     @default(0)
+  holidays         Float     @default(0)
+  paidDays         Float     @default(0)
+  status           String    @default("Draft")
+  paymentDate      DateTime?
+  paymentMethod    String?
+  notes            String?
+  organizationName String
+  salaryType       String
+  employeeType     String?
+  generatedBy      String
+  approvedBy       String?
+  pfDetails        Json?
+  esicDetails      Json?
+  professionalTax  Float     @default(0)
+  leaveDetails     Json?
+  lopDays          Float     @default(0)
+  isPFApplicable   Boolean   @default(false)
+  isESICApplicable Boolean   @default(false)
+  isPTApplicable   Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([employee, month, year])
+  @@index([payrollRunId])
+}
+
+model Bonus {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  type            String   @default("Performance")
+  amount          Float
+  issuanceType    String   @default("Fixed")
+  percentageBasis String?
+  targetAudience  String   @default("Individual")
+  employees       String[] @default([])
+  department      String?
+  paymentDate     DateTime
+  status          String   @default("Pending")
+  createdBy       String
+  approvedBy      String?
+  organizationId  String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model Loan {
+  id                String    @id @default(cuid())
+  employee          String
+  onModel           String    @default("Employee")
+  amount            Float
+  type              String    @default("Advance")
+  reason            String
+  status            String    @default("Pending")
+  repaymentSchedule Json      @default("[]")
+  approvedBy        String?
+  requestDate       DateTime  @default(now())
+  approvalDate      DateTime?
+  rejectionReason   String?
+  installments      Int       @default(1)
+  interestRate      Float     @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model RetroAdjustment {
+  id             String   @id @default(cuid())
+  employeeId     String
+  payrollRunId   String
+  month          Int
+  year           Int
+  componentName  String
+  type           String
+  amount         Float
+  reason         String
+  adjustmentType String   @default("Retro")
+  status         String   @default("Pending")
+  appliedInMonth Int?
+  appliedInYear  Int?
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([employeeId, month, year, componentName])
+}
+
+model InvestmentDeclaration {
+  id                String    @id @default(cuid())
+  employeeId        String
+  financialYear     String
+  status            String    @default("Draft")
+  sections          Json?
+  actualSubmissions Json      @default("[]")
+  remarks           String?
+  reviewedBy        String?
+  reviewedDate      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([employeeId, financialYear])
+}
+
+model TaxCalculation {
+  id              String   @id @default(cuid())
+  employee        String
+  financialYear   String
+  totalEarnings   Float
+  totalDeductions Float
+  taxableIncome   Float
+  taxDetails      Json     @default("[]")
+  totalTax        Float
+  status          String   @default("Calculated")
+  calculatedBy    String
+  reviewedBy      String?
+  approvedBy      String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([employee, financialYear])
+  @@index([financialYear])
+  @@index([status])
+}
+
+model ComplianceReport {
+  id              String   @id @default(cuid())
+  reportId        String   @unique
+  reportType      String
+  period          Json
+  complianceItems Json     @default("[]")
+  overallStatus   String   @default("Partially Compliant")
+  generatedBy     String   @default("66e2f79f3b8d2e1f1a9d9c33")
+  reviewedBy      String?
+  approvedBy      String?
+  notes           String?
+  attachments     Json     @default("[]")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([reportType])
+}
+
+model ApprovalWorkflow {
+  id          String    @id @default(cuid())
+  type        String
+  referenceId String
+  currentStep Int       @default(0)
+  steps       Json      @default("[]")
+  status      String    @default("Pending")
+  initiatedBy String
+  initiatedAt DateTime  @default(now())
+  completedAt DateTime?
+  priority    String    @default("Medium")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([type, referenceId])
+  @@index([status])
+  @@index([initiatedBy])
+}
+
+// ==========================================
+// Finance, Assets, Exit & Helpdesk
+// ==========================================
+
+model CostCenter {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  budget      Float    @default(0)
+  manager     String?
+  status      String   @default("Active")
+  createdBy   String   @default("674e92d8ce08af0109923297")
+  updatedBy   String?  @default("674e92d8ce08af0109923297")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Expense {
+  id              String    @id @default(cuid())
+  employee        String?
+  title           String
+  category        String
+  amount          Float     @default(0)
+  maxAmount       Float     @default(0)
+  currency        String    @default("INR")
+  date            DateTime  @default(now())
+  description     String?
+  receiptUrl      String?
+  claimType       String    @default("Personal")
+  teamMembers     String?
+  status          String    @default("Pending")
+  costCenter      String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  adminComments   String?
+  paymentDetails  Json?
+  gstDetails      Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model JournalEntry {
+  id              String   @id @default(cuid())
+  date            DateTime @default(now())
+  referenceNumber String   @unique
+  description     String
+  source          String
+  sourceId        String?
+  status          String   @default("Posted")
+  lines           Json     @default("[]")
+  totalDebit      Float
+  totalCredit     Float
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Vendor {
+  id          String   @id @default(cuid())
+  name        String
+  companyName String?
+  email       String?
+  phone       String?
+  address     String?
+  gstin       String?
+  pan         String?
+  category    String   @default("Other")
+  bankDetails Json?
+  status      String   @default("Active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model VendorInvoice {
+  id             String    @id @default(cuid())
+  vendor         String
+  invoiceNumber  String
+  invoiceDate    DateTime
+  dueDate        DateTime?
+  title          String?
+  items          Json      @default("[]")
+  category       String    @default("Other")
+  description    String?
+  subTotal       Float?
+  totalTax       Float?
+  totalAmount    Float
+  currency       String    @default("INR")
+  status         String    @default("Pending")
+  costCenter     String?
+  paymentDetails Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Asset {
+  id               String    @id @default(cuid())
+  name             String
+  assetId          String    @unique
+  category         String
+  status           String    @default("Available")
+  assignedTo       String?
+  productCatalogId String?
+  purchaseDate     DateTime?
+  value            Float?
+  description      String?
+  serialNumber     String?
+  vendor           String?
+  warrantyExpiry   DateTime?
+  history          Json      @default("[]")
+  organizationId   String?
+  createdBy        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model ProductCatalog {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  totalQuantity  Int      @default(1)
+  description    String?
+  value          Float?
+  organizationId String
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ExitRequest {
+  id              String   @id @default(cuid())
+  employee        String
+  resignationDate DateTime @default(now())
+  lastWorkingDate DateTime
+  reason          String
+  comments        String?
+  status          String   @default("Pending")
+  managerApproval Json     @default("{}")
+  hrApproval      Json     @default("{}")
+  clearanceStatus Json     @default("{}")
+  fnfStatus       Json     @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model FnFSettlement {
+  id                    String    @id @default(cuid())
+  employee              String
+  exitRequest           String    @unique
+  settlementDate        DateTime  @default(now())
+  resignationDate       DateTime?
+  lastWorkingDate       DateTime?
+  salaryMonth           Json?
+  totalDaysInMonth      Int?
+  daysWorked            Float?
+  lopDays               Float?
+  payableDays           Float?
+  salaryDetailsSnapshot Json?
+  earnings              Json?
+  deductions            Json?
+  leaveEncashment       Json?
+  gratuity              Json?
+  noticePeriod          Json?
+  additions             Json      @default("[]")
+  adhocDeductions       Json      @default("[]")
+  grossPayable          Float?
+  totalRecoveries       Float?
+  netPayable            Float?
+  status                String    @default("Draft")
+  processedBy           String?
+  approvedBy            String?
+  notes                 String?
+  bankDetailsSnapshot   Json?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model HandbookDocument {
+  id         String   @id @default(cuid())
+  title      String
+  category   String   @default("General")
+  fileUrl    String
+  fileType   String?
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model HelpdeskTicket {
+  id          String   @id @default(cuid())
+  employee    String
+  subject     String
+  category    String   @default("General")
+  priority    String   @default("Medium")
+  status      String   @default("Open")
+  description String
+  comments    Json     @default("[]")
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Notification {
+  id             String   @id @default(cuid())
+  type           String
+  title          String
+  message        String
+  priority       String   @default("medium")
+  audienceType   String   @default("individual")
+  readBy         String[] @default([])
+  organization   String?
+  employee       String?
+  employees      String[] @default([])
+  department     String?
+  details        Json?
+  emailSent      Boolean  @default(false)
+  emailRecipient String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([type, createdAt])
+  @@index([organization, createdAt])
+}
+
+// ==========================================
+// Recruitment, Talent & Engagement
+// ==========================================
+
+model JobRequisition {
+  id                String    @id @default(cuid())
+  title             String
+  department        String
+  location          String
+  type              String    @default("Full-time")
+  headcount         Int       @default(1)
+  workplaceType     String    @default("On-site")
+  experienceLevel   String?
+  status            String    @default("Pending Approval")
+  priority          String    @default("Medium")
+  description       String
+  requirements      String[]  @default([])
+  skillsRequired    String[]  @default([])
+  aiGenerated       Boolean   @default(false)
+  salaryRange       Json?
+  hiringManagerName String?
+  hiringManager     String?
+  createdBy         String?
+  targetDate        DateTime?
+  organizationId    String?
+  approvalChain     Json      @default("[]")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Candidate {
+  id                     String    @id @default(cuid())
+  name                   String
+  email                  String
+  phone                  String?
+  resumeUrl              String?
+  resumeText             String?
+  resumeParseStatus      String?
+  resumeParseRequestedAt DateTime?
+  resumeParsedAt         DateTime?
+  resumeParseAttempts    Int       @default(0)
+  resumeParseError       String?
+  jobRequisition         String?
+  appliedRole            String?
+  status                 String    @default("Applied")
+  interviews             Json      @default("[]")
+  source                 String    @default("Website")
+  notes                  String?
+  parsedResume           Json?
+  fitScore               Float?
+  fitAnalysis            String?
+  fitRecommendation      String?   @default("Pending Review")
+  fitStrengths           String[]  @default([])
+  fitGaps                String[]  @default([])
+  appliedDate            DateTime  @default(now())
+  organizationId         String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@unique([email, organizationId, jobRequisition])
+}
+
+model InterviewFeedback {
+  id                 String   @id @default(cuid())
+  candidate          String
+  interviewId        String
+  round              String   @default("Technical Interview")
+  interviewerName    String?
+  rawNotes           String
+  structuredFeedback Json?
+  aiProcessed        Boolean  @default(false)
+  organizationId     String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model OfferLetter {
+  id             String    @id @default(cuid())
+  candidate      String
+  jobTitle       String
+  salary         Json?
+  joiningDate    DateTime
+  status         String    @default("Draft")
+  expiryDate     DateTime?
+  terms          String[]  @default([])
+  documentUrl    String?
+  content        String?
+  sentBy         String?
+  signedAt       DateTime?
+  aiGenerated    Boolean   @default(false)
+  organizationId String?
+  approvalChain  Json      @default("[]")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model OnboardingChecklist {
+  id             String    @id @default(cuid())
+  employee       String
+  tasks          Json      @default("[]")
+  status         String    @default("Not Started")
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+  organizationId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Appraisal {
+  id                String    @id @default(cuid())
+  employee          String
+  manager           String
+  period            String
+  startDate         DateTime?
+  endDate           DateTime?
+  status            String    @default("Draft")
+  selfRatings       Json      @default("[]")
+  managerRatings    Json      @default("[]")
+  peerRatings       Json      @default("[]")
+  overallScore      Float     @default(0)
+  employeeStrengths String[]  @default([])
+  improvementAreas  String[]  @default([])
+  employeeComments  String?
+  managerComments   String?
+  finalReviewDate   DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model CareerPath {
+  id                 String   @id @default(cuid())
+  employee           String
+  currentDesignation String?
+  targetDesignation  String?
+  visionStatement    String?
+  milestones         Json     @default("[]")
+  mentor             String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model PerformanceGoal {
+  id          String   @id @default(cuid())
+  employee    String
+  title       String
+  description String?
+  category    String   @default("Performance")
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("Not Started")
+  progress    Float    @default(0)
+  priority    String   @default("Medium")
+  keyResults  Json     @default("[]")
+  feedback    Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id             String   @id @default(cuid())
+  employee       String
+  name           String
+  category       String
+  proficiency    Int
+  lastAssessed   DateTime @default(now())
+  certifications Json     @default("[]")
+  isVerified     Boolean  @default(false)
+  verifiedBy     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model PulseSurvey {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  questions   Json      @default("[]")
+  status      String    @default("Draft")
+  createdBy   String
+  activeUntil DateTime?
+  isAnonymous Boolean   @default(false)
+  isEnps      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model PulseResponse {
+  id              String   @id @default(cuid())
+  surveyId        String
+  employeeId      String
+  responses       Json     @default("[]")
+  engagementScore Float?
+  submittedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ShoutOut {
+  id                  String   @id @default(cuid())
+  author              String
+  content             String
+  type                String   @default("post")
+  shoutoutTo          String?
+  likes               String[] @default([])
+  comments            Json     @default("[]")
+  attachments         String[] @default([])
+  visibility          String   @default("public")
+  announcementByAdmin Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// ==========================================
+// Projects, Tasks & Timesheets
+// ==========================================
+
+model Project {
+  id             String    @id @default(cuid())
+  organizationId String
+  name           String
+  client         String
+  description    String?
+  projectManager String
+  members        String[]  @default([])
+  leads          String[]  @default([])
+  startDate      DateTime
+  endDate        DateTime?
+  status         String    @default("Active")
+  budget         Float     @default(0)
+  currency       String    @default("INR")
+  isInternal     Boolean   @default(false)
+  billingType    String    @default("Fixed")
+  isBillable     Boolean   @default(true)
+  boardColumns   String[]  @default(["Pending", "In Progress", "Completed", "Blocked"])
+  prefix         String    @default("PROJ")
+  taskCounter    Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([name])
+  @@index([client])
+  @@index([status])
+  @@index([projectManager])
+}
+
+model Task {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  title              String
+  description        String
+  assignedTo         String?
+  assignedBy         String
+  assignedByModel    String    @default("User")
+  status             String    @default("Pending")
+  priority           String    @default("Medium")
+  dueDate            DateTime
+  startDate          DateTime  @default(now())
+  completedAt        DateTime?
+  estimatedHours     Float?
+  actualHours        Float?
+  progress           Float     @default(0)
+  progressComments   Json      @default("[]")
+  tags               String[]  @default([])
+  category           String    @default("Other")
+  project            String?
+  dependencies       String[]  @default([])
+  boardOrder         Int       @default(0)
+  labels             Json      @default("[]")
+  sprintLabel        String?
+  subTasks           Json      @default("[]")
+  comments           Json      @default("[]")
+  attachments        Json      @default("[]")
+  isRecurring        Boolean   @default(false)
+  recurrencePattern  String?
+  nextRecurrenceDate DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([boardOrder])
+  @@index([assignedTo, status])
+  @@index([dueDate])
+  @@index([priority])
+  @@index([progress])
+}
+
+model Timesheet {
+  id             String    @id @default(cuid())
+  employee       String
+  organizationId String
+  weekStartDate  DateTime
+  status         String    @default("Draft")
+  totalHours     Float     @default(0)
+  submittedAt    DateTime?
+  approvedBy     String?
+  approvedAt     DateTime?
+  adminNotes     String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([employee, weekStartDate])
+  @@index([status])
+}
+
+model TimesheetEntry {
+  id          String   @id @default(cuid())
+  timesheet   String
+  employee    String
+  project     String
+  task        String?
+  date        DateTime
+  hours       Float
+  description String?
+  isBillable  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([timesheet])
+  @@index([employee, date])
+  @@index([project])
+}
