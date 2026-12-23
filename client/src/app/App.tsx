@@ -7,11 +7,6 @@ import { LanguageProvider } from '@/app/LanguageContext';
 import AdminLayout from '@/layouts/AdminLayout';
 import EmployeeLayout from '@/layouts/EmployeeLayout';
 
-const Page_admin_accountant_acknowledged_copies_page = lazy(() => import('@/pages/admin/accountant/acknowledged-copies/page'));
-const Page_admin_accountant_auto_discount_page = lazy(() => import('@/pages/admin/accountant/auto-discount/page'));
-const Page_admin_accountant_payment_followup_page = lazy(() => import('@/pages/admin/accountant/payment-followup/page'));
-const Page_admin_accountant_payment_management_page = lazy(() => import('@/pages/admin/accountant/payment-management/page'));
-const Page_admin_accountant_performance_page = lazy(() => import('@/pages/admin/accountant/performance/page'));
 const Page_admin_AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
 const Page_admin_assets_page = lazy(() => import('@/pages/admin/assets/page'));
 const Page_admin_attendance_add_attendance_page = lazy(() => import('@/pages/admin/attendance/add-attendance/page'));
@@ -41,11 +36,6 @@ const Page_admin_helpdesk_By_id_page = lazy(() => import('@/pages/admin/helpdesk
 const Page_admin_holidays_page = lazy(() => import('@/pages/admin/holidays/page'));
 const Page_admin_notifications_notification_settings_page = lazy(() => import('@/pages/admin/notifications/notification-settings/page'));
 const Page_admin_notifications_page = lazy(() => import('@/pages/admin/notifications/page'));
-const Page_admin_order_all_order_page = lazy(() => import('@/pages/admin/order/all-order/page'));
-const Page_admin_order_order_history_page = lazy(() => import('@/pages/admin/order/order-history/page'));
-const Page_admin_order_order_verification_page = lazy(() => import('@/pages/admin/order/order-verification/page'));
-const Page_admin_order_page = lazy(() => import('@/pages/admin/order/page'));
-const Page_admin_order_verified_orders_page = lazy(() => import('@/pages/admin/order/verified-orders/page'));
 const Page_admin_organization_attendance_thresholds_page = lazy(() => import('@/pages/admin/organization/attendance-thresholds/page'));
 const Page_admin_organization_department_page = lazy(() => import('@/pages/admin/organization/department/page'));
 const Page_admin_organization_employee_config_page = lazy(() => import('@/pages/admin/organization/employee-config/page'));
@@ -185,11 +175,6 @@ export default function App() {
                   </ProtectedRoute>
                 }
               >
-            <Route path="/admin/accountant/acknowledged-copies" element={<Page_admin_accountant_acknowledged_copies_page />} />
-            <Route path="/admin/accountant/auto-discount" element={<Page_admin_accountant_auto_discount_page />} />
-            <Route path="/admin/accountant/payment-followup" element={<Page_admin_accountant_payment_followup_page />} />
-            <Route path="/admin/accountant/payment-management" element={<Page_admin_accountant_payment_management_page />} />
-            <Route path="/admin/accountant/performance" element={<Page_admin_accountant_performance_page />} />
             <Route path="/admin/dashboard" element={<Page_admin_AdminDashboardPage />} />
             <Route path="/admin/assets" element={<Page_admin_assets_page />} />
             <Route path="/admin/attendance/add-attendance" element={<Page_admin_attendance_add_attendance_page />} />
@@ -219,11 +204,6 @@ export default function App() {
             <Route path="/admin/holidays" element={<Page_admin_holidays_page />} />
             <Route path="/admin/notifications/notification-settings" element={<Page_admin_notifications_notification_settings_page />} />
             <Route path="/admin/notifications" element={<Page_admin_notifications_page />} />
-            <Route path="/admin/order/all-order" element={<Page_admin_order_all_order_page />} />
-            <Route path="/admin/order/order-history" element={<Page_admin_order_order_history_page />} />
-            <Route path="/admin/order/order-verification" element={<Page_admin_order_order_verification_page />} />
-            <Route path="/admin/order" element={<Page_admin_order_page />} />
-            <Route path="/admin/order/verified-orders" element={<Page_admin_order_verified_orders_page />} />
             <Route path="/admin/organization/attendance-thresholds" element={<Page_admin_organization_attendance_thresholds_page />} />
             <Route path="/admin/organization/department" element={<Page_admin_organization_department_page />} />
             <Route path="/admin/organization/employee-config" element={<Page_admin_organization_employee_config_page />} />

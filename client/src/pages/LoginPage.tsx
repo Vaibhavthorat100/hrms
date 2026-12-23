@@ -46,8 +46,11 @@ export default function LoginPage() {
 
     toast.success('Login successful');
     const role = result.user.role;
-    if (role === 'super_admin' || role === 'admin' || role === 'company_admin' || role === 'hr') navigate('/admin/dashboard');
-    else navigate('/employee/dashboard');
+    if (role === 'super_admin' || role === 'admin' || role === 'company_admin' || role === 'hr') {
+      navigate('/admin/dashboard');
+    } else {
+      navigate('/employee/dashboard');
+    }
   };
 
   return (

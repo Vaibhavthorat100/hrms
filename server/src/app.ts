@@ -48,7 +48,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/v1/upload', uploadRoutes);
 
-// Admin & Employee Portals
+// Admin & Employee Portals (Dedicated Single-Company HRMS)
 app.use('/api/v1/admin/payroll', adminPayrollRouter);
 app.use('/api/v1/admin/payslips', adminPayslipsRouter);
 app.use('/api/v1/admin', adminRouter);

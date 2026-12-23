@@ -249,8 +249,16 @@ router.post('/logout', async (_req: Request, res: Response) => {
   res.json({ success: true, message: 'Logged out' });
 });
 
-// SaaS Registration (v1/register) — saves access request in PENDING state
-router.post('/register', async (req: Request, res: Response) => {
+// Self-registration disabled for dedicated single-company deployment
+router.post('/register', async (_req: Request, res: Response) => {
+  res.status(403).json({
+    success: false,
+    message: 'Self-registration is disabled. Please contact your HR Administrator for login access.',
+  });
+});
+
+// Original registration block kept disabled:
+router.post('/_disabled_register', async (req: Request, res: Response) => {
   try {
     const { name, email, password, confirmPassword, companyName, phone, companySize, industry } = req.body || {};
 
