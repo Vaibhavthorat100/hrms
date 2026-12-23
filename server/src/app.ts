@@ -9,7 +9,6 @@ import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/auth/users.routes.js';
 import settingsRoutes from './modules/auth/settings.routes.js';
 import uploadRoutes from './modules/upload/upload.routes.js';
-import superAdminRoutes from './modules/super-admin/superAdmin.routes.js';
 import adminRouter from './modules/admin/index.js';
 import legacyAdminRoutes from './modules/admin/legacyAdmin.routes.js';
 import { adminPayrollRouter, adminPayslipsRouter } from './modules/payroll/index.js';
@@ -49,8 +48,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/v1/upload', uploadRoutes);
 
-// Super Admin, Admin & Employee Portals
-app.use('/api/v1/super-admin', superAdminRoutes);
+// Admin & Employee Portals
 app.use('/api/v1/admin/payroll', adminPayrollRouter);
 app.use('/api/v1/admin/payslips', adminPayslipsRouter);
 app.use('/api/v1/admin', adminRouter);

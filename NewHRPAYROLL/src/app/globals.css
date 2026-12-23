@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Colors - Ivory Gold Luxury Palette (inspired by TryAi) */
+  --color-indigo-50: #faf6ec;
+  --color-indigo-100: #f3ead4;
+  --color-indigo-200: #e6d5ad;
+  --color-indigo-300: #d5ba7e;
+  --color-indigo-400: #c6a662;
+  --color-indigo-500: #b8964c;
+  --color-indigo-600: #b8964c;
+  --color-indigo-700: #9f7e38;
+  --color-indigo-800: #82652b;
+  --color-indigo-900: #5e481e;
+  --color-indigo-950: #3a2c11;
+
+  /* Neutral Colors - Warm Ivory & Charcoal */
+  --color-slate-50: #faf8f5;
+  --color-slate-100: #f3efe7;
+  --color-slate-200: #e7e1d6;
+  --color-slate-300: #d6cec0;
+  --color-slate-400: #a39e93;
+  --color-slate-500: #6e6a63;
+  --color-slate-600: #524e48;
+  --color-slate-700: #3b3731;
+  --color-slate-800: #262421;
+  --color-slate-900: #141413;
+  --color-slate-950: #0d0d0d;
+}
+
+body {
+  background-color: #faf8f5;
+  color: #141413;
+}
+
+/* Classic Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e7e1d6;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b8964c;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* ========== Global Font System ========== */
+@font-face {
+  font-family: 'Google Sans';
+  src: url('/fonts/GoogleSans-VariableFont_GRAD,opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('/fonts/GoogleSans-Italic-VariableFont_GRAD,opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Apply Google Sans to all typical text elements */
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
+label,
+.label,
+.text-xs,
+.text-sm,
+div,
+button,
+input,
+textarea,
+select,
+table,
+th,
+td {
+  font-family: 'Google Sans', sans-serif !important;
+}

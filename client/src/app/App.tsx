@@ -6,7 +6,6 @@ import { LanguageProvider } from '@/app/LanguageContext';
 
 import AdminLayout from '@/layouts/AdminLayout';
 import EmployeeLayout from '@/layouts/EmployeeLayout';
-import SuperAdminLayout from '@/layouts/SuperAdminLayout';
 
 const Page_admin_accountant_acknowledged_copies_page = lazy(() => import('@/pages/admin/accountant/acknowledged-copies/page'));
 const Page_admin_accountant_auto_discount_page = lazy(() => import('@/pages/admin/accountant/auto-discount/page'));
@@ -99,7 +98,6 @@ const Page_admin_tasks_projects_page = lazy(() => import('@/pages/admin/tasks/pr
 const Page_admin_tasks_projects_By_id_page = lazy(() => import('@/pages/admin/tasks/projects/[id]/page'));
 const Page_admin_tasks_By_id_page = lazy(() => import('@/pages/admin/tasks/[id]/page'));
 const Page_auth_ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
-const Page_auth_RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const Page_auth_ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const Page_careers_CareersPage = lazy(() => import('@/pages/careers/CareersPage'));
 const Page_careers_JobDetailPage = lazy(() => import('@/pages/careers/JobDetailPage'));
@@ -135,19 +133,6 @@ const Page_employee_team_approvals_page = lazy(() => import('@/pages/employee/te
 const Page_employee_timesheets_page = lazy(() => import('@/pages/employee/timesheets/page'));
 const Page_ess_EssPage = lazy(() => import('@/pages/ess/EssPage'));
 const Page_LoginPage = lazy(() => import('@/pages/LoginPage'));
-const Page_super_admin_ApprovalsPage = lazy(() => import('@/pages/super-admin/ApprovalsPage'));
-const Page_super_admin_AuditLogsPage = lazy(() => import('@/pages/super-admin/AuditLogsPage'));
-const Page_super_admin_DashboardPage = lazy(() => import('@/pages/super-admin/DashboardPage'));
-const Page_super_admin_DemoRequestsPage = lazy(() => import('@/pages/super-admin/DemoRequestsPage'));
-const Page_super_admin_organization_AttendanceThresholdsPage = lazy(() => import('@/pages/super-admin/organization/AttendanceThresholdsPage'));
-const Page_super_admin_organization_DepartmentPage = lazy(() => import('@/pages/super-admin/organization/DepartmentPage'));
-const Page_super_admin_organization_EmployeeConfigPage = lazy(() => import('@/pages/super-admin/organization/EmployeeConfigPage'));
-const Page_super_admin_organization_EmployeeTypePage = lazy(() => import('@/pages/super-admin/organization/EmployeeTypePage'));
-const Page_super_admin_organization_OrgChartPage = lazy(() => import('@/pages/super-admin/organization/OrgChartPage'));
-const Page_super_admin_organization_OrgSettingsPage = lazy(() => import('@/pages/super-admin/organization/OrgSettingsPage'));
-const Page_super_admin_organization_PayslipStructurePage = lazy(() => import('@/pages/super-admin/organization/PayslipStructurePage'));
-const Page_super_admin_organization_PermissionsPage = lazy(() => import('@/pages/super-admin/organization/PermissionsPage'));
-const Page_super_admin_OrganizationsPage = lazy(() => import('@/pages/super-admin/OrganizationsPage'));
 const Page_UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
 
 function PageLoader() {
@@ -184,8 +169,6 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
           <Route path="/forgot-password" element={<Page_auth_ForgotPasswordPage />} />
-          <Route path="/auth/register" element={<Page_auth_RegisterPage />} />
-          <Route path="/register" element={<Page_auth_RegisterPage />} />
           <Route path="/reset-password" element={<Page_auth_ResetPasswordPage />} />
           <Route path="/careers" element={<Page_careers_CareersPage />} />
           <Route path="/careers/:jobId" element={<Page_careers_JobDetailPage />} />
@@ -329,28 +312,6 @@ export default function App() {
             <Route path="/employee/tasks/my-tasks" element={<Page_employee_tasks_my_tasks_page />} />
             <Route path="/employee/team-approvals" element={<Page_employee_team_approvals_page />} />
             <Route path="/employee/timesheets" element={<Page_employee_timesheets_page />} />
-              </Route>
-
-              <Route
-                element={
-                  <ProtectedRoute allowedRoles={['super_admin']}>
-                    <SuperAdminLayout />
-                  </ProtectedRoute>
-                }
-              >
-            <Route path="/super-admin/approvals" element={<Page_super_admin_ApprovalsPage />} />
-            <Route path="/super-admin/audit-logs" element={<Page_super_admin_AuditLogsPage />} />
-            <Route path="/super-admin/dashboard" element={<Page_super_admin_DashboardPage />} />
-            <Route path="/super-admin/demo-requests" element={<Page_super_admin_DemoRequestsPage />} />
-            <Route path="/super-admin/organization/attendance-thresholds" element={<Page_super_admin_organization_AttendanceThresholdsPage />} />
-            <Route path="/super-admin/organization/department" element={<Page_super_admin_organization_DepartmentPage />} />
-            <Route path="/super-admin/organization/employee-config" element={<Page_super_admin_organization_EmployeeConfigPage />} />
-            <Route path="/super-admin/organization/employeeType" element={<Page_super_admin_organization_EmployeeTypePage />} />
-            <Route path="/super-admin/organization/org-chart" element={<Page_super_admin_organization_OrgChartPage />} />
-            <Route path="/super-admin/organization/org-settings" element={<Page_super_admin_organization_OrgSettingsPage />} />
-            <Route path="/super-admin/organization/payslip-structure" element={<Page_super_admin_organization_PayslipStructurePage />} />
-            <Route path="/super-admin/organization/permissions" element={<Page_super_admin_organization_PermissionsPage />} />
-            <Route path="/super-admin/organizations" element={<Page_super_admin_OrganizationsPage />} />
               </Route>
 
               <Route path="/" element={<Navigate to="/login" replace />} />

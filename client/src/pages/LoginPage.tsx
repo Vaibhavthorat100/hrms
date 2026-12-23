@@ -10,8 +10,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!sessionLoading && user) {
-      if (user.role === 'super_admin') navigate('/super-admin/dashboard', { replace: true });
-      else if (user.role === 'admin' || user.role === 'company_admin' || user.role === 'hr') {
+      if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'company_admin' || user.role === 'hr') {
         navigate('/admin/dashboard', { replace: true });
       } else {
         navigate('/employee/dashboard', { replace: true });
@@ -47,8 +46,7 @@ export default function LoginPage() {
 
     toast.success('Login successful');
     const role = result.user.role;
-    if (role === 'super_admin') navigate('/super-admin/dashboard');
-    else if (role === 'admin' || role === 'company_admin' || role === 'hr') navigate('/admin/dashboard');
+    if (role === 'super_admin' || role === 'admin' || role === 'company_admin' || role === 'hr') navigate('/admin/dashboard');
     else navigate('/employee/dashboard');
   };
 
