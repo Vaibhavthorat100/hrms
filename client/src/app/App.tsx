@@ -88,6 +88,7 @@ const Page_admin_tasks_projects_page = lazy(() => import('@/pages/admin/tasks/pr
 const Page_admin_tasks_projects_By_id_page = lazy(() => import('@/pages/admin/tasks/projects/[id]/page'));
 const Page_admin_tasks_By_id_page = lazy(() => import('@/pages/admin/tasks/[id]/page'));
 const Page_auth_ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
+const Page_auth_SetupPage = lazy(() => import('@/pages/auth/SetupPage'));
 const Page_auth_ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const Page_careers_CareersPage = lazy(() => import('@/pages/careers/CareersPage'));
 const Page_careers_JobDetailPage = lazy(() => import('@/pages/careers/JobDetailPage'));
@@ -159,6 +160,7 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
           <Route path="/forgot-password" element={<Page_auth_ForgotPasswordPage />} />
+          <Route path="/setup" element={<Page_auth_SetupPage />} />
           <Route path="/reset-password" element={<Page_auth_ResetPasswordPage />} />
           <Route path="/careers" element={<Page_careers_CareersPage />} />
           <Route path="/careers/:jobId" element={<Page_careers_JobDetailPage />} />

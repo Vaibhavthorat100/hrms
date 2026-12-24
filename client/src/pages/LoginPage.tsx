@@ -15,6 +15,13 @@ export default function LoginPage() {
       } else {
         navigate('/employee/dashboard', { replace: true });
       }
+    } else if (!sessionLoading && !user) {
+      fetch('/api/v1/setup/status', { credentials: 'include' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.needsSetup) navigate('/setup', { replace: true });
+        })
+        .catch(() => {});
     }
   }, [user, sessionLoading, navigate]);
 

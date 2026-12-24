@@ -249,6 +249,107 @@ router.post('/logout', async (_req: Request, res: Response) => {
   res.json({ success: true, message: 'Logged out' });
 });
 
+// ==========================================
+// One-Time Initial Company & Admin Setup (Permanently locks once created)
+// ==========================================
+router.get('/setup/status', async (_req: Request, res: Response) => {
+  try {
+    const [orgCount, adminCount] = await Promise.all([
+      prisma.organization.count(),
+      prisma.user.count({ where: { role: { in: ['admin', 'super_admin'] } } }),
+    ]);
+    res.json({ needsSetup: orgCount === 0 && adminCount === 0 });
+  } catch (error) {
+    const err = error as Error;
+    res.status(500).json({ needsSetup: false, message: err.message });
+  }
+});
+
+router.post('/setup', async (req: Request, res: Response) => {
+  try {
+    const { companyName, companyEmail, adminName, adminEmail, password, phone } = req.body || {};
+
+    if (!companyName?.trim() || !adminName?.trim() || !adminEmail?.trim() || !password) {
+      res.status(400).json({
+        success: false,
+        message: 'Company name, admin name, admin email, and password are required.',
+      });
+      return;
+    }
+
+    if (String(password).length < 8) {
+      res.status(400).json({
+        success: false,
+        message: 'Password must be at least 8 characters long.',
+      });
+      return;
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      const [orgCount, adminCount] = await Promise.all([
+        tx.organization.count(),
+        tx.user.count({ where: { role: { in: ['admin', 'super_admin'] } } }),
+      ]);
+
+      if (orgCount > 0 || adminCount > 0) {
+        return { locked: true as const };
+      }
+
+      const normalizedAdminEmail = String(adminEmail).toLowerCase().trim();
+      const normalizedCompanyEmail = String(companyEmail || adminEmail).toLowerCase().trim();
+      const hashedPassword = await bcrypt.hash(String(password), 12);
+
+      const org = await tx.organization.create({
+        data: {
+          orgId: 'ORG001',
+          name: String(companyName).trim(),
+          email: normalizedCompanyEmail,
+          phone: phone ? String(phone).trim() : '',
+          status: 'Active',
+        },
+      });
+
+      const admin = await tx.user.create({
+        data: {
+          name: String(adminName).trim(),
+          email: normalizedAdminEmail,
+          password: hashedPassword,
+          role: 'admin',
+          status: 'active',
+          isActive: true,
+          isEmailVerified: true,
+          organizationId: org.id,
+          companyName: org.name,
+          phone: phone ? String(phone).trim() : '',
+          plan: 'enterprise',
+        },
+        omit: { password: true },
+      });
+
+      return { locked: false as const, org, admin };
+    });
+
+    if (result.locked) {
+      res.status(403).json({
+        success: false,
+        message: 'Setup is already completed and permanently locked.',
+      });
+      return;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'Company and Admin account created! Setup is now locked.',
+      organization: result.org,
+      admin: result.admin,
+    });
+  } catch (error) {
+    const err = error as Error;
+    console.error('Setup error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // Self-registration disabled for dedicated single-company deployment
 router.post('/register', async (_req: Request, res: Response) => {
   res.status(403).json({
