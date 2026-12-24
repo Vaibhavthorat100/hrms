@@ -7,7 +7,7 @@ import {
 import { toast } from "sonner";
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   SetupWizard â€” Keka-style first-login onboarding overlay
+   SetupWizard — First-login onboarding overlay
    Shows only for admin role; disappears once dismissed/completed.
    State is persisted in localStorage keyed by user id.
 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -360,7 +360,7 @@ function StepComplete({ orgName, buCount, deptCount, onGoToEmployees, onClose })
       </div>
 
       <div>
-        <h3 className="text-2xl font-bold text-slate-800">You're all set! ðŸŽ‰</h3>
+        <h3 className="text-2xl font-bold text-slate-800">You're all set! 🎉</h3>
         <p className="text-slate-500 mt-2 text-sm max-w-sm mx-auto">
           Your workspace <strong>{orgName}</strong> is ready.
           {buCount > 0 && ` Created ${buCount} Business Unit${buCount > 1 ? "s" : ""}.`}
@@ -472,7 +472,7 @@ export default function SetupWizard({ user, onComplete }) {
   const validateBU = () => {
     const e = {};
     const nonEmpty = (buData.units || []).filter((u) => u.name.trim());
-    if (nonEmpty.length === 0) return true; // BU is optional â€” allow proceeding even if all blank
+    if (nonEmpty.length === 0) return true; // BU is optional — allow proceeding even if all blank
 
     nonEmpty.forEach((u, i) => {
       if (u.name.trim() && u.name.trim().length < 2) {
