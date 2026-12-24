@@ -267,20 +267,100 @@ router.get('/setup/status', async (_req: Request, res: Response) => {
 
 router.post('/setup', async (req: Request, res: Response) => {
   try {
-    const { companyName, companyEmail, adminName, adminEmail, password, phone } = req.body || {};
+    const {
+      companyName,
+      companyEmail,
+      phone,
+      website,
+      address,
+      adminName,
+      adminEmail,
+      password,
+      confirmPassword,
+    } = req.body || {};
 
-    if (!companyName?.trim() || !adminName?.trim() || !adminEmail?.trim() || !password) {
-      res.status(400).json({
-        success: false,
-        message: 'Company name, admin name, admin email, and password are required.',
-      });
-      return;
+    const errors: Record<string, string> = {};
+
+    const cleanCompanyName = String(companyName || '').trim();
+    if (!cleanCompanyName || cleanCompanyName.length < 2 || cleanCompanyName.length > 120) {
+      errors.companyName = 'Enter a valid company legal name (2-120 characters).';
+    } else if (!/^[a-zA-Z0-9\s&.,()'-]+$/.test(cleanCompanyName)) {
+      errors.companyName = 'Company name contains invalid characters.';
     }
 
-    if (String(password).length < 8) {
-      res.status(400).json({
+    const cleanCompanyEmail = String(companyEmail || '').trim().toLowerCase();
+    if (!cleanCompanyEmail || !isValidEmail(cleanCompanyEmail)) {
+      errors.companyEmail = 'Enter a valid official company email address.';
+    }
+
+    const cleanPhone = String(phone || '').replace(/[\s-]/g, '');
+    const digitsOnly = cleanPhone.replace(/^\+/, '');
+    if (!cleanPhone || !/^[6-9]\d{9}$/.test(digitsOnly)) {
+      errors.phone = 'Enter a valid 10-digit mobile number starting with 6-9.';
+    } else if (/^(\d)\1{9}$/.test(digitsOnly) || digitsOnly === '1234567890') {
+      errors.phone = 'Dummy or sequential phone numbers are not allowed.';
+    }
+
+    const cleanWebsite = String(website || '').trim();
+    if (cleanWebsite) {
+      try {
+        const parsed = new URL(cleanWebsite);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          errors.website = 'Website must start with http:// or https://';
+        }
+      } catch {
+        errors.website = 'Enter a valid website URL (e.g. https://company.com).';
+      }
+    }
+
+    const cleanStreet = String(address?.street || '').trim();
+    const cleanCity = String(address?.city || '').trim();
+    const cleanState = String(address?.state || '').trim();
+    const cleanPincode = String(address?.pincode || '').trim();
+    if (!cleanStreet || cleanStreet.length < 3) {
+      errors.street = 'Enter a valid street / office address.';
+    }
+    if (!cleanCity || !/^[a-zA-Z\s.-]{2,60}$/.test(cleanCity)) {
+      errors.city = 'Enter a valid city name.';
+    }
+    if (!cleanState || !/^[a-zA-Z\s.-]{2,60}$/.test(cleanState)) {
+      errors.state = 'Enter a valid state name.';
+    }
+    if (!cleanPincode || !/^[1-9][0-9]{5}$/.test(cleanPincode)) {
+      errors.pincode = 'Enter a valid 6-digit pincode.';
+    }
+
+    const cleanAdminName = String(adminName || '').trim();
+    if (!cleanAdminName || cleanAdminName.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(cleanAdminName)) {
+      errors.adminName = 'Enter a valid full name (letters only).';
+    }
+
+    const cleanAdminEmail = String(adminEmail || '').trim().toLowerCase();
+    if (!cleanAdminEmail || !isValidEmail(cleanAdminEmail)) {
+      errors.adminEmail = 'Enter a valid administrator email address.';
+    }
+
+    const rawPassword = String(password || '');
+    if (
+      rawPassword.length < 8 ||
+      !/[A-Z]/.test(rawPassword) ||
+      !/[a-z]/.test(rawPassword) ||
+      !/[0-9]/.test(rawPassword) ||
+      !/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(rawPassword)
+    ) {
+      errors.password =
+        'Password must be 8+ chars with uppercase, lowercase, number, and special character.';
+    }
+
+    if (confirmPassword !== undefined && rawPassword !== String(confirmPassword)) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      res.status(422).json({
         success: false,
-        message: 'Password must be at least 8 characters long.',
+        message: 'Please fix the highlighted validation errors.',
+        errors,
       });
       return;
     }
@@ -295,24 +375,30 @@ router.post('/setup', async (req: Request, res: Response) => {
         return { locked: true as const };
       }
 
-      const normalizedAdminEmail = String(adminEmail).toLowerCase().trim();
-      const normalizedCompanyEmail = String(companyEmail || adminEmail).toLowerCase().trim();
-      const hashedPassword = await bcrypt.hash(String(password), 12);
+      const hashedPassword = await bcrypt.hash(rawPassword, 12);
 
       const org = await tx.organization.create({
         data: {
           orgId: 'ORG001',
-          name: String(companyName).trim(),
-          email: normalizedCompanyEmail,
-          phone: phone ? String(phone).trim() : '',
+          name: cleanCompanyName,
+          email: cleanCompanyEmail,
+          phone: cleanPhone,
+          website: cleanWebsite || null,
+          address: {
+            street: cleanStreet,
+            city: cleanCity,
+            state: cleanState,
+            pincode: cleanPincode,
+            country: 'India',
+          },
           status: 'Active',
         },
       });
 
       const admin = await tx.user.create({
         data: {
-          name: String(adminName).trim(),
-          email: normalizedAdminEmail,
+          name: cleanAdminName,
+          email: cleanAdminEmail,
           password: hashedPassword,
           role: 'admin',
           status: 'active',
@@ -320,7 +406,7 @@ router.post('/setup', async (req: Request, res: Response) => {
           isEmailVerified: true,
           organizationId: org.id,
           companyName: org.name,
-          phone: phone ? String(phone).trim() : '',
+          phone: cleanPhone,
           plan: 'enterprise',
         },
         omit: { password: true },
