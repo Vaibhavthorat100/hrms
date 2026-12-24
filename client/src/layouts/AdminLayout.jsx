@@ -631,7 +631,7 @@ function DashboardLayoutContent() {
         />
       )}
 
-      {/* First-login Setup Wizard â€” only shows for admin with no org yet */}
+      {/* First-login Setup Wizard — only shows for admin with no org yet */}
       {role === "admin" && (
         <SetupWizard user={user} onComplete={() => {}} />
       )}

@@ -617,7 +617,7 @@ export default function SetupWizard({ user, onComplete }) {
               <Sparkles className="w-4 h-4 text-amber-500" />
               <span className="text-xs font-bold text-indigo-600 uppercase tracking-widest">Setup Wizard</span>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">Welcome to EverPeople! ðŸ‘‹</h2>
+            <h2 className="text-2xl font-bold text-slate-900">Welcome to EverPeople! 👋</h2>
             <p className="text-slate-500 text-sm mt-1">
               Let's set up your workspace in just a few steps.
             </p>
@@ -684,7 +684,7 @@ export default function SetupWizard({ user, onComplete }) {
             <div className="text-xs text-slate-400">
               Step {step + 1} of {dynamicSteps.length - 1}
               {dynamicSteps[step]?.id === "bu" && (
-                <span className="ml-2 text-violet-500 font-medium">Â· Optional</span>
+                <span className="ml-2 text-violet-500 font-medium">· Optional</span>
               )}
             </div>
             <div className="flex items-center gap-3">
